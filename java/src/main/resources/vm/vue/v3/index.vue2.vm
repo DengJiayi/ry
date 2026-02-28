@@ -1,0 +1,309 @@
+<template>
+    <div>
+        <ExPageLayout orgCategory="4" @select="handleTreeSelect">
+            <template #top>
+                <a-form
+                        labelAlign="left"
+                        layout="horizontal"
+                        :labelCol="{ span: 7 }"
+                        :wrapperCol="{ span: 17 }">
+                    <a-row :gutter="20">
+                        #foreach($column in $searchs)
+                            #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                            #if($parentheseIndex != -1)
+                                #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                            #else
+                                #set($comment=$column.columnComment)
+                            #end
+                            <a-col :sm="8" :xxl="6">
+                                <a-form-item label="${comment}">
+                                    <a-input placeholder="请输入${comment}" v-model="queryForm.${column.javaField}" />
+                                </a-form-item>
+                            </a-col>
+                        #end
+
+                        <a-col :sm="8" :xxl="6">
+                            <a-form-model-item>
+                <span class="table-search-submit_buttons">
+                  <a-button type="primary" @click="handleQuery" icon="search">查询</a-button>
+                  <a-button type="primary" @click="handleReset" icon="reload">重置</a-button>
+                </span>
+                            </a-form-model-item>
+                        </a-col>
+                    </a-row>
+                </a-form>
+            </template>
+
+            <template #bottom>
+                <div class="table-content">
+                    <div class="table-title">
+                        <div class="table-title-render" :style="'background:url('+bgSmartHomeNavCenter+');background-size: 784px 33px;background-repeat: no-repeat;'"></div>
+                        <img :src="titleRender" width="29" height="29" />
+                        <span>${functionName}列表</span>
+                    </div>
+                    <a-table
+                            ref="table"
+                            :bordered="false"
+                            size="middle"
+                            rowKey="id"
+                            :columns="columns"
+                            :dataSource="tableData"
+                            :pagination="ipagination"
+                            :loading="loading"
+                            @change="handleTableChange"
+                    >
+                        #foreach($column in $lists)
+
+                            #set($javaField=$column.javaField)
+                            #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                            #if($parentheseIndex != -1)
+                                #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                            #else
+                                #set($comment=$column.columnComment)
+                            #end
+                            #if($column.list && "" != $column.dictType)
+                                <span slot="${javaField}" slot-scope="text"> {{ text | $column.dictType }} </span>
+                            #else
+                                <span slot="${javaField}" slot-scope="text"> {{ text ? text : '--' }} </span>
+                            #end
+                        #end
+                        <span slot="action" slot-scope="text, record">
+              <a-button type="link" @click="toDetailPage(record)">详情</a-button>
+            </span>
+                    </a-table>
+                </div>
+            </template>
+        </ExPageLayout>
+        <RecordModal ref="modalForm" @ok="modalFormOk" />
+    </div>
+</template>
+<script>
+    import { JeecgListMixin } from '@/mixins/JeecgListMixin'
+    import { RenderDataMixin } from '@/mixins/RenderDataMixin'
+    // import { apiQueryOnSiteRecord } from '@/api/parkingApi'
+    import RecordModal from '../components/Modal/RecordModal'
+    import { PARKING_VEHICLE_TYPE, PARKING_VEHICLE_STATE } from '@/enum.js'
+    import { getEnumType } from '@/utils/util'
+    // 列表头配置
+    const tableColumns = [
+        #foreach($column in $lists)
+
+            #set($javaField=$column.javaField)
+            #set($parentheseIndex=$column.columnComment.indexOf("（"))
+            #if($parentheseIndex != -1)
+                #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+            #else
+                #set($comment=$column.columnComment)
+            #end
+            #if($column.list )
+                {
+                    title: '${comment}',
+                    dataIndex: '${javaField}',
+                    key: '${javaField}',
+                    scopedSlots: { customRender: '${javaField}' },
+                    align: 'center'
+                },
+            #end
+        #end
+
+        {
+            title: '操作',
+            key: 'action',
+            scopedSlots: { customRender: 'action' },
+            align: 'center'
+        }
+    ]
+    export default {
+        name: 'RecordsList',
+        components: {
+            RecordModal
+        },
+        mixins: [JeecgListMixin, RenderDataMixin],
+        filters: {
+            #foreach($column in $lists)
+
+                #set($javaField=$column.javaField)
+                #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                #if($parentheseIndex != -1)
+                    #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                #else
+                    #set($comment=$column.columnComment)
+                #end
+                #if($column.list && "" != $column.dictType)
+                        $column.dictType: value => getEnumType(DICT_$column.dictType, value, '--'),
+                #end
+            #end
+        },
+        mounted() {},
+        data() {
+            return {
+                #foreach($column in $lists)
+
+                    #set($javaField=$column.javaField)
+                    #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                    #if($parentheseIndex != -1)
+                        #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                    #else
+                        #set($comment=$column.columnComment)
+                    #end
+                    #if($column.list && "" != $column.dictType)
+                        DICT_$column.dictType,
+                    #end
+                #end
+                expandedKeys: ['0-0-0', '0-0-1'],
+                autoExpandParent: true,
+                checkedKeys: ['0-0-0'],
+                selectedKeys: [],
+                columns: tableColumns,
+                tableData: [],
+                layout: 'horizontal',
+                // 搜索条件
+                queryForm: {
+                    #foreach($column in $searchs)
+                        #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                        #if($parentheseIndex != -1)
+                            #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                        #else
+                            #set($comment=$column.columnComment)
+                        #end
+                            ${column.javaField}:'',
+                    #end
+                },
+                cRange: '',
+                time2: [],
+                spaceId: '',
+                loading: false
+            }
+        },
+        watch: {
+            checkedKeys(val) {
+                console.log('onCheck', val)
+            }
+        },
+        computed: {},
+        methods: {
+            handleTableChange(page) {
+                console.log('page', page)
+                this.queryOnSiteRecord({ spaceId: this.spaceId, pageNum: page.current, pageSize: page.pageSize })
+            },
+            handleTreeSelect(spaceId) {
+                this.spaceId = spaceId
+                this.queryOnSiteRecord({
+                    spaceId: spaceId,
+                    pageNum: 1,
+                    pageSize: this.ipagination.pageSize
+                })
+            },
+            // 获取列表
+            queryOnSiteRecord(params) {
+                let queryParams = {
+                    // plateNo: this.queryForm.plateNo,
+                    // parkName: this.queryForm.parkName
+                }
+                Object.assign(queryParams, params)
+                this.loading = true
+                this.tableData = [
+
+                        // asdasd
+
+                ]
+                this.ipagination.current = 0
+                this.ipagination.pageSize = 10
+                this.ipagination.total = 10
+                this.loading = false
+
+            },
+            // 处理搜索
+            handleQuery() {
+                console.log('handleQuery')
+                this.queryOnSiteRecord({
+                    spaceId: this.spaceId,
+                    pageNum: 1,
+                    pageSize: this.ipagination.pageSize
+                })
+            },
+            // 处理重置
+            handleReset() {
+                this.queryForm = {
+                    plateNo: '',
+                    parkName: '',
+                    region: ''
+                }
+                this.queryOnSiteRecord({
+                    spaceId: this.spaceId,
+                    pageNum: 1,
+                    pageSize: this.ipagination.pageSize
+                })
+            },
+
+            onExpand(expandedKeys) {
+                this.expandedKeys = expandedKeys
+                this.autoExpandParent = false
+            },
+            onCheck(checkedKeys) {
+                console.log('onCheck', checkedKeys)
+                this.checkedKeys = checkedKeys
+            },
+            onSelect(selectedKeys, info) {
+                console.log('onSelect', info)
+                this.selectedKeys = selectedKeys
+            },
+            onHandleChange(date, dateString) {
+                this.queryForm.startTime = dateString[0]
+                this.queryForm.endTime = dateString[1]
+            }
+        }
+    }
+</script>
+
+<style lang="less" scoped>
+    /deep/ .ant-table-tbody > tr {
+        padding: 0 50px;
+    }
+    .table-content {
+        margin-top: 10px;
+        background-color: #fff;
+        .table-title {
+            font-size: 16px;
+            font-family: Source Han Sans SC;
+            font-weight: bold;
+            padding-bottom: 10px;
+        }
+    }
+
+    .invoiceListTable {
+
+        /deep/.ant-table-thead > tr > th {
+            background-color: rgb(215, 215, 215);
+        }
+        /deep/.ant-table-tbody tr:nth-child(2n) {
+            background-color: rgb(215, 215, 215);
+        }
+        padding-right: 30px;
+        .table-content {
+            .exportBox {
+                display: flex;
+                justify-content: flex-end;
+                padding-bottom: 5px;
+            }
+        }
+        .table-top {
+            padding: 0 10px;
+            margin-bottom: 30px;
+            .datePick {
+                /deep/ .ant-form-item-children {
+                    width: 100%;
+                    display: inline-block;
+                    .ant-calendar-picker {
+                        width: 100%;
+                    }
+                }
+            }
+            .footer-btn {
+                display: flex;
+                justify-content: center;
+                padding-top: 15px;
+            }
+        }
+    }
+</style>

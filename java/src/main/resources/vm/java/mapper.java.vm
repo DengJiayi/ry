@@ -1,0 +1,20 @@
+package ${packageName}.mapper;
+
+import com.hxy.tjy.base.MyBaseMapper;
+import com.hxy.tjy.base.DictBaseVO;
+import ${packageName}.domain.${ClassName};
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+public interface ${ClassName}Mapper extends MyBaseMapper<${ClassName}> {
+
+    ${ClassName} select${ClassName}ById(@Param("id") String id, @Param("tenantId") String tenantId);
+
+    List<${ClassName}> select${ClassName}List(${ClassName} ${className});
+
+    #if($canUnitSimple=='1')
+        List<DictBaseVO> getDictList(String tenantId);
+
+    #end
+}

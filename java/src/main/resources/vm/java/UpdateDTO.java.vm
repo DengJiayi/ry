@@ -1,0 +1,140 @@
+package ${packageName}.controller.${smallName}.dto;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import com.hxy.tjy.base.DataCheckDTO;
+import ${packageName}.domain.${ClassName};
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+#if($haveFile=='1')
+import com.hxy.tjy.sysfile.domain.SysFile;
+import java.util.List;
+#end
+
+@ApiModel(description = "${functionName}修改")
+@Data
+public class ${ClassName}UpdateDTO implements DataCheckDTO {
+
+#foreach ($column in $columns)
+    #if($column.javaField=='id')
+    @ApiModelProperty("主键")
+    private String id;
+
+    #elseif($column.isEdit==1)
+    #if($column.javaField=='sort')
+    #if($column.isRequired==1)
+    @NotNull(message = "$column.columnComment不能为空")
+    #end
+    @ApiModelProperty("$column.columnComment")
+    private Long $column.javaField;
+    #elseif($column.htmlType=='datetime')
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    #if($column.isRequired==1)
+    @NotNull(message = "$column.columnComment不能为空")
+    #end
+    @ApiModelProperty("$column.columnComment")
+    private $column.javaType $column.javaField;
+    #elseif($column.htmlType=='date')
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    #if($column.isRequired==1)
+    @NotNull(message = "$column.columnComment不能为空")
+    #end
+    @ApiModelProperty("$column.columnComment")
+    private $column.javaType $column.javaField;
+    #elseif($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+    #if($column.isRequired==1)
+    @NotEmpty(message = "$column.columnComment不能为空")
+    #end
+    @ApiModelProperty("$column.columnComment")
+    private List<SysFile> $column.javaField;
+    #elseif($column.javaType=='String')
+    #if($column.isRequired==1)
+    @NotBlank(message = "$column.columnComment不能为空")
+    #end
+    @ApiModelProperty("$column.columnComment")
+    private String $column.javaField;
+    #else
+    #if($column.isRequired==1)
+    @NotNull(message = "$column.columnComment不能为空")
+    #end
+    @ApiModelProperty("$column.columnComment")
+    private $column.javaType $column.javaField;
+    #end
+    #else
+        #if($column.javaField=='sort')
+//    @ApiModelProperty("$column.columnComment")
+//    private Long $column.javaField;
+//
+#elseif($column.javaField=='sysFilesIds')
+//    @ApiModelProperty("文件")
+//    private List<SysFile> serverSysFiles;
+//
+#elseif($column.htmlType=='datetime')
+//    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+//    @ApiModelProperty("$column.columnComment")
+//    private $column.javaType $column.javaField;
+//
+#elseif($column.htmlType=='date')
+//    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+//    @ApiModelProperty("$column.columnComment")
+//    private $column.javaType $column.javaField;
+//
+#else
+//    @ApiModelProperty("$column.columnComment")
+//    private $column.javaType $column.javaField;
+//
+#end
+    #end
+#end
+
+
+    @Override
+    public void check() {
+
+    }
+
+    public ${ClassName} get${ClassName}() {
+        ${ClassName} ${className} = new ${ClassName}();
+        #foreach ($column in $columns)
+            #if($column.javaField=='id')
+        ${className}.setId(id);
+            #elseif($column.isEdit==1)
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+                #if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+        StringBuffer ${column.javaField}Buffer = new StringBuffer();
+        if (${column.javaField} != null){
+            for (SysFile sysFile : ${column.javaField}) {
+                ${column.javaField}Buffer.append(sysFile.getId());
+                ${column.javaField}Buffer.append(",");
+            }
+        }
+        ${className}.set${AttrName}(${column.javaField}Buffer.toString());
+                #else
+        ${className}.set${AttrName}(${column.javaField});
+                #end
+            #else
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+//            ${className}.set${AttrName}(${column.javaField});
+            #end
+        #end
+        return ${className};
+    }
+
+    public ${ClassName}UpdateDTO() {
+
+    }
+}

@@ -1,0 +1,30 @@
+
+-- 获取当前时间戳
+SET @timestamp = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s');
+
+-- 菜单 SQL
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(@timestamp,'${functionName}', '${parentMenuId}', '1', '${businessName}', '${systemName}/${moduleName}/${businessName}/index', 1, 0, 'C', '0', '0', '${permissionPrefix}:list', '#', 'admin', sysdate(), '', null, '${functionName}菜单');
+
+
+-- 按钮 SQL
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'1'),'${functionName}查询', @timestamp, '1',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:query',        '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'2'),'${functionName}详情', @timestamp, '2',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:detail',          '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'3'),'${functionName}新增', @timestamp, '3',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:add',          '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'4'),'${functionName}修改', @timestamp, '4',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:edit',         '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'5'),'${functionName}删除', @timestamp, '5',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:delete',       '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'6'),'${functionName}导出', @timestamp, '6',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:export',       '#', 'admin', sysdate(), '', null, '');
+
+insert into sys_menu (menu_id,menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+values(CONCAT(@timestamp,'7'),'${functionName}导入', @timestamp, '7',  '#', '', 1, 0, 'F', '0', '0', '${permissionPrefix}:import',       '#', 'admin', sysdate(), '', null, '');

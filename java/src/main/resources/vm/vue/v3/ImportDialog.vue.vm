@@ -1,0 +1,97 @@
+<template>
+  <!-- 导入对话框 -->
+  <Dialog
+          v-model:visible="upload.open"
+          :dialogTitle="upload.title"
+          dialog-width="400px"
+          @close="upload.open = false"
+          :fullscreen="fullscreen"
+          @zoom="zoom"
+  >
+    <el-upload
+            ref="uploadRef"
+            :limit="1"
+            accept=".xlsx, .xls"
+            :headers="upload.headers"
+            :action="upload.url"
+            :disabled="upload.isUploading"
+            :on-progress="handleFileUploadProgress"
+            :on-success="handleFileSuccess"
+            :auto-upload="false"
+            drag
+    >
+      <el-icon class="el-icon--upload">
+        <upload-filled/>
+      </el-icon>
+      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+      <template #tip>
+        <div class="el-upload__tip text-center">
+          <span>仅允许导入xls、xlsx格式文件。</span>
+          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;"
+                   @click="importTemplate">下载模板
+          </el-link>
+        </div>
+      </template>
+    </el-upload>
+    <template #footer>
+      <el-button type="primary" @click="submitFileForm">确 定</el-button>
+      <el-button @click="upload.open = false">取 消</el-button>
+    </template>
+  </Dialog>
+
+
+</template>
+
+<script setup>
+
+  const emit = defineEmits([
+    "getList",
+  ]);
+  const {proxy} = getCurrentInstance();
+  const props = defineProps({
+    upload: {
+      type: Object,
+      default: null
+    },
+
+    title: {
+      type: String,
+      default: null,
+    },
+    rules: {
+      type: Object,
+      default: null,
+    }
+  });
+
+  /**文件上传中处理 */
+  const handleFileUploadProgress = (event, file, fileList) => {
+    props.upload.isUploading = true;
+  };
+
+  /** 文件上传成功处理 */
+  const handleFileSuccess = (response, file, fileList) => {
+    props.upload.open = false;
+    props.upload.isUploading = false;
+    proxy.$refs["uploadRef"].handleRemove(file);
+    proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", {dangerouslyUseHTMLString: true});
+    emit("getList"); //emit方法供父级组件调用
+  };
+  /** 下载模板操作 */
+  function importTemplate() {
+    proxy.download('${systemName}/${moduleName}/${businessName}/exportImportTemplate', {
+    }, `${functionName}导入模版.xlsx`)
+  };
+
+
+  /** 提交上传文件 */
+  function submitFileForm() {
+    proxy.$refs["uploadRef"].submit();
+  };
+
+  const fullscreen = ref(false);
+  function zoom(isFull){
+    fullscreen.value = !isFull;
+  }
+</script>
+

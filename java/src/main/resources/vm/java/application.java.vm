@@ -1,0 +1,350 @@
+package ${packageName}.application;
+
+import com.hxy.tjy.common.interceptor.RequestLocalInfo;
+import com.github.pagehelper.PageInfo;
+import com.hxy.tjy.base.DictBaseVO;
+##    关联查询相关
+#foreach($column in $columns)
+    #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+import ${column.packageName}.domain.${column.className};
+    #end
+#end
+#if($canAdd=='1')
+import ${packageName}.controller.${smallName}.dto.${ClassName}AddDTO;
+#end
+#if($canImport=='1')
+import ${packageName}.controller.${smallName}.dto.${ClassName}ImportDTO;
+#end
+import ${packageName}.controller.${smallName}.dto.${ClassName}QueryDTO;
+#if($canEdit=='1')
+import ${packageName}.controller.${smallName}.dto.${ClassName}UpdateDTO;
+#end
+import ${packageName}.controller.${smallName}.vo.${ClassName}DetailVO;
+#if($canExport=='1')
+import ${packageName}.controller.${smallName}.vo.${ClassName}ExportVO;
+#end
+import ${packageName}.controller.${smallName}.vo.${ClassName}InfoVO;
+import ${packageName}.domain.${ClassName};
+import ${packageName}.service.${ClassName}Service;
+#if($haveFile=='1')
+import com.hxy.tjy.sysfile.application.SysFileApplication;
+import com.hxy.tjy.sysfile.domain.SysFile;
+#end
+import com.ruoyi.common.constant.CacheConstants;
+import com.ruoyi.common.constant.Constants;
+import com.ruoyi.common.constant.HttpStatus;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+#if($isContainArea==1)
+import com.hxy.busi.entrance.bean.SysArea;
+import com.hxy.busi.entrance.service.SysAreaService;
+#end
+##    关联查询相关
+#foreach($column in $columns)
+    #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+import ${column.packageName}.service.${column.className}Service;
+    #end
+#end
+/**
+ * ${functionName}
+ *
+ * @author DengJiaYi
+ * @date 2024/04/11
+ */
+@Slf4j
+@Component
+public class ${ClassName}Application {
+
+    #if($canUnitSimple=='1')
+    @Autowired
+    private RedisCache redisCache;
+
+    #end
+    @Autowired
+    private ${ClassName}Service ${className}Service;
+
+#if($haveFile=='1')
+
+    @Autowired
+    private SysFileApplication sysFileApplication;
+#end
+##    关联查询相关
+#foreach($column in $columns)
+#if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+
+    @Autowired
+    private ${column.className}Service ${column.businessName}${column.javaField}Service;
+#end
+#end
+    #if($isContainArea==1)
+    @Autowired
+    private SysAreaService sysAreaService;
+
+    #else
+
+    #end
+#if($table.crud || $table.sub || $table.son)
+    public TableDataInfo<${ClassName}InfoVO> get${ClassName}List(final ${ClassName}QueryDTO ${className}QueryDTO) {
+#elseif($table.tree)
+    public List<${ClassName}InfoVO> get${ClassName}List(final ${ClassName}QueryDTO ${className}QueryDTO) {
+#end
+        ${ClassName} ${className} = ${className}QueryDTO.get${ClassName}();
+
+        List<${ClassName}> ${className}List = ${className}Service.select${ClassName}List(${className});
+        #foreach($column in $columns)
+            #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+
+        //替代 left join ${column.relateTable}  --begin
+        HashSet<String> ${column.javaField}s = new HashSet<>();
+        for (${ClassName} item : ${className}List) {
+            if (item.get${AttrName}() != null) {
+                ${column.javaField}s.add(item.get${AttrName}());
+            }
+        }
+        HashMap<String, ${column.className}> ${column.businessName}${column.javaField}HashMap = this.${column.businessName}${column.javaField}Service.selectHashByIds(${column.javaField}s);
+        //替代 left join ${column.relateTable}  --end
+            #end
+        #end
+#if($haveFile=='1')
+
+        StringBuffer fileIds = new StringBuffer();
+        for (${ClassName} item : ${className}List) {
+            #foreach($column in $lists)
+                #if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+                    #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                        #set($AttrName=$column.javaField)
+                    #else
+                        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                    #end
+            fileIds.append(item.get${AttrName}());
+            fileIds.append(",");
+                #end
+            #end
+        }
+        HashMap<String, SysFile> sysFileHashMap = sysFileApplication.selectHashByIds(fileIds);
+
+#end
+        List<${ClassName}InfoVO> ${className}InfoVOList = new ArrayList<>();
+        for (${ClassName} item : ${className}List) {
+            ${className}InfoVOList.add(new ${ClassName}InfoVO(item#foreach($column in $lists)#if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo'), ${column.businessName}${column.javaField}HashMap.get(item.get#if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                #set($AttrName=$column.javaField)
+            #else
+                #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+            #end${AttrName}())#end#if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload') #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                #set($AttrName=$column.javaField)
+            #else
+                #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+            #end, sysFileApplication.getSysFile(sysFileHashMap, item.get${AttrName}())#end#end));
+        }
+#if($table.crud || $table.sub || $table.son)
+        TableDataInfo<${ClassName}InfoVO> rspData = new TableDataInfo<>();
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setMsg(Constants.QUERY_SUCCESS);
+        rspData.setRows(${className}InfoVOList);
+        rspData.setTotal(new PageInfo<>(${className}List).getTotal());
+        return rspData;
+    }
+#elseif($table.tree)
+        return ${className}InfoVOList;
+    }
+#end
+
+    public ${ClassName}DetailVO get${ClassName}ById(String id) {
+        ${ClassName} ${className} = ${className}Service.select${ClassName}ById(id);
+        if (${className} == null) {
+            throw new ServiceException(Constants.DATA_NOT_EXIST);
+        }
+        #if($haveFile=='1')
+
+        StringBuffer fileIds = new StringBuffer();
+            #foreach($column in $columns)
+                #if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+                    #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                        #set($AttrName=$column.javaField)
+                    #else
+                        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                    #end
+        fileIds.append(${className}.get${AttrName}());
+        fileIds.append(",");
+                #end
+            #end
+        HashMap<String, SysFile> sysFileHashMap = sysFileApplication.selectHashByIds(fileIds);
+
+        #end
+        #foreach($column in $columns)
+            #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+
+        //替代 left join ${column.relateTable}  --begin
+        HashSet<String> ${column.javaField}s = new HashSet<>();
+        if (${className}.get${AttrName}() != null) {
+                ${column.javaField}s.add(${className}.get${AttrName}());
+        }
+        HashMap<String, ${column.className}> ${column.businessName}${column.javaField}HashMap = this.${column.businessName}${column.javaField}Service.selectHashByIds(${column.javaField}s);
+        //替代 left join ${column.relateTable}  --end
+            #end
+        #end
+        return new ${ClassName}DetailVO(${className}#foreach($column in $details)#if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo'), ${column.businessName}${column.javaField}HashMap.get(${className}.get#if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+            #set($AttrName=$column.javaField)
+        #else
+            #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        #end${AttrName}())#end#if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload') #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+            #set($AttrName=$column.javaField)
+        #else
+            #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        #end, sysFileApplication.getSysFile(sysFileHashMap, ${className}.get${AttrName}())#end#end);
+    }
+#if($canAdd=='1')
+
+    @Transactional
+    public void save${ClassName}(${ClassName}AddDTO ${className}AddDTO) {
+        ${ClassName} ${className} = ${className}AddDTO.get${ClassName}();
+        boolean isSuccess;
+##        try {
+            isSuccess = ${className}Service.save(${className});
+##        } catch (DuplicateKeyException e) {
+##            throw new ServiceException(Constants.SAVE_FAIL);
+##        }
+        if (!isSuccess) {
+            throw new ServiceException(Constants.SAVE_FAIL);
+        }
+        #if($canUnitSimple=='1')
+        deleteDict();
+        #end
+    }
+#end
+#if($canEdit=='1')
+
+    @Transactional
+    public void update${ClassName}(${ClassName}UpdateDTO ${className}UpdateDTO) {
+        ${ClassName} ${className} = ${className}UpdateDTO.get${ClassName}();
+        boolean isSuccess;
+##        try {
+            isSuccess = ${className}Service.updateById(${className});
+##        } catch (DuplicateKeyException e) {
+##            throw new ServiceException(Constants.UPDATE_FAIL);
+##        }
+        if (!isSuccess) {
+            throw new ServiceException(Constants.UPDATE_FAIL);
+        }
+        #if($canUnitSimple=='1')
+        deleteDict();
+        #end
+    }
+#end
+#if($canDel=='1')
+
+    @Transactional
+    public void delete${ClassName}(String ids[]) {
+        boolean isSuccess = ${className}Service.batchRemoveByIds(ids, new ${ClassName}());
+        if (!isSuccess) {
+            throw new ServiceException(Constants.DELETE_FAIL);
+        }
+        #if($canUnitSimple=='1')
+        deleteDict();
+        #end
+    }
+#end
+#if($canExport=='1')
+
+    public void export${ClassName}(${ClassName}QueryDTO ${className}QueryDTO,HttpServletResponse response) {
+        ${ClassName} ${className} = ${className}QueryDTO.get${ClassName}();
+
+        List<${ClassName}> ${className}List = ${className}Service.select${ClassName}List(${className});
+
+
+        List<${ClassName}ExportVO> ${className}ExportVOList = new ArrayList<>();
+        for (${ClassName} item : ${className}List) {
+            ${className}ExportVOList.add(new ${ClassName}ExportVO(item));
+        }
+
+        ExcelUtil<${ClassName}ExportVO> util = new ExcelUtil<>(${ClassName}ExportVO.class);
+        util.exportExcel(response, ${className}ExportVOList, "${functionName}数据");
+    }
+
+    public void exportImportTemplate${ClassName}(HttpServletResponse response) {
+        ExcelUtil<${ClassName}ImportDTO> util = new ExcelUtil(${ClassName}ImportDTO.class);
+        util.exportExcel(response, null, "${functionName}导入数据模版");
+    }
+#end
+#if($canImport=='1')
+
+    @Transactional
+    public void import${ClassName}(MultipartFile file) throws Exception {
+        ExcelUtil<${ClassName}ImportDTO> util = new ExcelUtil(${ClassName}ImportDTO.class);
+        List<${ClassName}ImportDTO> ${className}ImportDTOList = util.importExcel(file.getInputStream());
+        List<${ClassName}> ${className}List = new ArrayList<>();
+        for (${ClassName}ImportDTO ${className}ImportDTO : ${className}ImportDTOList) {
+            ${className}List.add(${className}ImportDTO.get${ClassName}());
+        }
+        boolean isSuccess = ${className}Service.saveBatch(${className}List);
+        if (!isSuccess) {
+            throw new ServiceException(Constants.IMPORT_FAIL);
+        }
+    #if($canUnitSimple=='1')
+        deleteDict();
+    #end
+    }
+#end
+#if($canUnitSimple=='1')
+
+    public List<DictBaseVO> getDict() {
+
+        String tenantId = RequestLocalInfo.getLoginUser().getTenantId();
+        List<DictBaseVO> list = redisCache.getCacheList(CacheConstants.${ClassName}+tenantId,DictBaseVO.class);
+
+        if (list.isEmpty()) {
+            list = ${className}Service.getDictList(tenantId);
+            redisCache.setCacheList(CacheConstants.${ClassName}+tenantId, list);
+        }
+        return list;
+    }
+
+    //删掉字典，以备下次刷新字典
+    private void deleteDict() {
+        String tenantId = RequestLocalInfo.getLoginUser().getTenantId();
+        redisCache.deleteObject(CacheConstants.${ClassName}+tenantId);
+    }
+#end
+####    关联查询相关
+###foreach($column in $columns)
+##    #if($column.htmlType=='oneonexialaxiala'||$column.htmlType=='oneonexialasousuo')
+##
+##    public List<DictBaseVO> getRelateDictFrom${BusinessName}With${column.relateTableKeyTuofeng}And${column.relateTableValueTuofeng}() {
+##        LambdaQueryWrapper<${column.className}> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+##        lambdaQueryWrapper.select(${column.className}::get${column.relateTableKeyTuofeng},${column.className}::get${column.relateTableValueTuofeng});
+##        List<${column.className}> a= this.${column.businessName}${column.javaField}Mapper.selectList(lambdaQueryWrapper);
+##        List<DictBaseVO> dictBaseVOList = new ArrayList<>();
+##        for (${column.className} item : a) {
+##            DictBaseVO dictBaseVO = new DictBaseVO();
+##            dictBaseVO.setValue(item.get${column.relateTableKeyTuofeng}());
+##            dictBaseVO.setLabel(item.get${column.relateTableValueTuofeng}());
+##            dictBaseVOList.add(dictBaseVO);
+##        }
+##        return dictBaseVOList;
+##    }
+##    #end
+###end
+}

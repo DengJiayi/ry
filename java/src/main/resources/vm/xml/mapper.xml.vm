@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="${packageName}.mapper.${ClassName}Mapper">
+
+    <sql id="select${ClassName}Vo">
+        select#foreach($column in $columns) A.$column.columnName#if($foreach.count != $columns.size()),#end#end from ${tableName} A
+    </sql>
+
+    <select id="select${ClassName}List" parameterType="${ClassName}" resultType="${packageName}.domain.${ClassName}">
+        <include refid="select${ClassName}Vo"/>
+        <where>
+#foreach($column in $columns)
+#set($queryType=$column.queryType)
+#set($javaField=$column.javaField)
+#set($javaType=$column.javaType)
+#set($columnName=$column.columnName)
+#set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+#if($column.query)
+#if($column.queryType == "EQ")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName = #{$javaField}</if>
+#elseif($queryType == "NE")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName != #{$javaField}</if>
+#elseif($queryType == "GT")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName &gt; #{$javaField}</if>
+#elseif($queryType == "GTE")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName &gt;= #{$javaField}</if>
+#elseif($queryType == "LT")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName &lt; #{$javaField}</if>
+#elseif($queryType == "LTE")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName &lt;= #{$javaField}</if>
+#elseif($queryType == "LIKE")
+            <if test="$javaField != null #if($javaType == 'String' ) and $javaField.trim() != ''#end"> and A.$columnName like concat('%', #{$javaField}, '%')</if>
+#elseif($queryType == "BETWEEN")
+            <if test="params.begin$AttrName != null and params.begin$AttrName != '' and params.end$AttrName != null and params.end$AttrName != ''"> and A.$columnName between #{params.begin$AttrName} and #{params.end$AttrName}</if>
+#end
+#end
+#end
+            <if test="id != null  and id != ''"> and A.id = #{id}</if>
+            <if test="tenantId != null  and tenantId != ''"> and A.tenant_id = #{tenantId}</if>
+            and A.del_flag ='0'
+        </where>
+        #if($table.crud || $table.sub || $table.son)
+            order by A.id desc
+        #elseif($table.tree)
+            order by A.parent_id, A.order_num
+        #end
+    </select>
+
+    <select id="select${ClassName}ById" parameterType="String" resultType="${packageName}.domain.${ClassName}">
+        <include refid="select${ClassName}Vo"/>
+        where A.id = #{id} and A.del_flag ='0'
+        <if test="tenantId != null  and tenantId != ''"> and A.tenant_id = #{tenantId}</if>
+    </select>
+
+#if($canUnitSimple=='1')
+    <select id="getDictList" parameterType="String" resultType="com.hxy.tjy.base.DictBaseVO">
+      select ${selfShowValue} as value,${selfShowName} as label from ${tableName} A where A.del_flag ='0'
+        <if test="tenantId != null  and tenantId != ''"> and A.tenant_id = #{tenantId}</if>
+    </select>
+
+#end
+</mapper>

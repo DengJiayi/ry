@@ -1,0 +1,25 @@
+package ${packageName}.service;
+
+import com.hxy.tjy.base.BaseService;
+import com.hxy.tjy.base.DictBaseVO;
+import ${packageName}.domain.${ClassName};
+
+import java.util.List;
+
+/**
+ * ${functionName}Service接口
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface ${ClassName}Service extends BaseService<${ClassName}> {
+
+    ${ClassName} select${ClassName}ById(String id);
+
+    List<${ClassName}> select${ClassName}List(${ClassName} ${className});
+
+    #if($canUnitSimple=='1')
+    List<DictBaseVO> getDictList(String tenantId);
+
+    #end
+}

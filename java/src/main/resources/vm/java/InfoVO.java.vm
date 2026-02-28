@@ -1,0 +1,133 @@
+package ${packageName}.controller.${smallName}.vo;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import ${packageName}.domain.${ClassName};
+    ##    关联查询相关
+    #foreach($column in $lists)
+        #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+import ${column.packageName}.domain.${column.className};
+        #end
+    #end
+    #if($haveFile=='1')
+import com.hxy.tjy.sysfile.domain.SysFile;
+    #end
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+
+import java.util.List;
+
+@ApiModel(description = "${functionName}getById返回参数")
+@Data
+##@EqualsAndHashCode(callSuper = false)
+##@Accessors(chain = true)
+public class ${ClassName}InfoVO {
+
+    @ApiModelProperty("主键")
+    private String id;
+
+#foreach ($column in $lists)
+    #if($column.isList==1)
+
+    #if($column.javaField=='sort')
+    @ApiModelProperty("$column.columnComment")
+    private Long $column.javaField;
+    #elseif($column.htmlType=='datetime')
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ApiModelProperty("$column.columnComment")
+    private $column.javaType $column.javaField;
+    #elseif($column.htmlType=='date')
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    @ApiModelProperty("$column.columnComment")
+    private $column.javaType $column.javaField;
+    #elseif($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+    @ApiModelProperty("$column.columnComment")
+    private List<SysFile> $column.javaField;
+    #else
+    @ApiModelProperty("$column.columnComment")
+    private $column.javaType $column.javaField;
+    #end
+    #else
+
+        #if($column.javaField=="id")
+    #elseif($column.javaField=='sort')
+//    @ApiModelProperty("$column.columnComment")
+//    private Long $column.javaField;
+    #elseif($column.htmlType=='datetime')
+//    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+//    @ApiModelProperty("$column.columnComment")
+//    private $column.javaType $column.javaField;
+    #elseif($column.htmlType=='date')
+//    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+//    @ApiModelProperty("$column.columnComment")
+//    private $column.javaType $column.javaField;
+    #elseif($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+//    @ApiModelProperty("$column.columnComment")
+//    private List<SysFile> $column.javaField;
+    #else
+//    @ApiModelProperty("$column.columnComment")
+//    private $column.javaType $column.javaField;
+    #end
+    #end
+#end
+    ##    关联查询相关
+    #foreach($column in $lists)
+        #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+
+    @ApiModelProperty("$column.columnComment")
+    private ${column.className} ${column.businessName}${column.javaField};
+        #end
+    #end
+
+    public ${ClassName}InfoVO(${ClassName} ${className}#foreach($column in $lists)#if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo'), ${column.className} ${column.businessName}${column.javaField}#end#if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload'), List<SysFile> ${column.javaField}#end#end) {
+            this.id= ${className}.getId();
+    ##    关联查询相关
+    #foreach($column in $lists)
+        #if($column.htmlType=='oneonexialaxiala' || $column.htmlType=='oneonexialasousuo')
+            this.${column.businessName}${column.javaField} = ${column.businessName}${column.javaField};
+        #end
+    #end
+    ## 文件相关
+##    #foreach($column in $lists)
+##        #if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+##            this.${column.javaField} = ${column.javaField};
+##        #end
+##    #end
+
+        #foreach ($column in $lists)
+            #if($column.javaField=="id")
+##        this.$column.javaField = ${className}.getId();
+            #elseif($column.isList==1)
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+        #if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+        this.${column.javaField} = ${column.javaField};
+        #else
+        this.$column.javaField = ${className}.get${AttrName}();
+        #end
+            #else
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+          #if($column.htmlType=='imageUpload' || $column.htmlType=='fileUpload')
+//          this.${column.javaField} = ${column.javaField};
+          #else
+//          this.$column.javaField = ${className}.get${AttrName}();
+          #end
+            #end
+        #end
+
+    }
+
+    public ${ClassName}InfoVO() {
+
+    }
+}

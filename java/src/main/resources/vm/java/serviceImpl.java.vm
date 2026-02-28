@@ -1,0 +1,45 @@
+package ${packageName}.service.impl;
+
+import com.hxy.tjy.common.interceptor.RequestLocalInfo;
+import com.hxy.tjy.base.AbstractBaseService;
+import com.hxy.tjy.base.DictBaseVO;
+import ${packageName}.domain.${ClassName};
+import ${packageName}.mapper.${ClassName}Mapper;
+import ${packageName}.service.${ClassName}Service;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * ${functionName}Service业务层处理
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Service
+public class ${ClassName}ServiceImpl extends AbstractBaseService<${ClassName}Mapper, ${ClassName}> implements ${ClassName}Service {
+
+
+    @Autowired
+    private ${ClassName}Mapper ${className}Mapper;
+
+    @Override
+    public ${ClassName} select${ClassName}ById(String id) {
+        return ${className}Mapper.select${ClassName}ById(id, RequestLocalInfo.getLoginUser().getTenantId());
+    }
+
+    @Override
+    public List<${ClassName}> select${ClassName}List(${ClassName} ${className}) {
+        ${className}.setTenantId(RequestLocalInfo.getLoginUser().getTenantId());
+        return ${className}Mapper.select${ClassName}List(${className});
+    }
+
+    #if($canUnitSimple=='1')
+    @Override
+    public List<DictBaseVO> getDictList(String tenantId) {
+        return ${className}Mapper.getDictList(tenantId);
+    }
+
+    #end
+}

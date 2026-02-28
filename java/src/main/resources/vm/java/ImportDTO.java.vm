@@ -1,0 +1,109 @@
+package ${packageName}.controller.${smallName}.dto;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hxy.tjy.base.DataCheckDTO;
+import ${packageName}.domain.${ClassName};
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import com.ruoyi.common.annotation.Excel;
+
+@ApiModel(description = "${functionName}导入")
+@Data
+@Accessors(chain = true)
+public class ${ClassName}ImportDTO implements DataCheckDTO {
+
+    #foreach ($column in $columns)
+            #if($column.isInsert==1)
+                #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                #if($parentheseIndex != -1)
+                    #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                #else
+                    #set($comment=$column.columnComment)
+                #end
+                #if($parentheseIndex != -1)
+    @ApiModelProperty("${comment}")
+    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
+                #elseif($column.javaType == 'Date')
+    @ApiModelProperty("${comment}")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8" )
+    @Excel(name = "${comment}", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+                #else
+    @ApiModelProperty("${comment}")
+    #if($column.dictType == '')
+    @Excel(name = "${comment}")
+    #else
+    @Excel(name = "${comment}", dictType = "$column.dictType")
+    #end
+                #end
+    #if($column.isRequired==1)
+        #if($column.javaType=='String')
+    @NotBlank(message = "${comment}不能为空")
+            #else
+    @NotNull(message = "${comment}不能为空")
+        #end
+    #end
+    private $column.javaType $column.javaField;
+
+    #else
+        #set($parentheseIndex=$column.columnComment.indexOf("（"))
+        #if($parentheseIndex != -1)
+            #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+        #else
+            #set($comment=$column.columnComment)
+        #end
+        #if($parentheseIndex != -1)
+//    @ApiModelProperty("${comment}")
+//    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
+        #elseif($column.javaType == 'Date')
+//    @ApiModelProperty("${comment}")
+//    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8" )
+//    @Excel(name = "${comment}", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+        #else
+//    @ApiModelProperty("${comment}")
+//    @Excel(name = "${comment}")
+        #end
+//    private $column.javaType $column.javaField;
+//
+            #end
+    #end
+
+##newinbiz
+##    @ApiModelProperty("模糊查询")
+##    private String fuzzyQuery;
+    @Override
+    public void check() {
+
+    }
+
+    public ${ClassName} get${ClassName}() {
+        ${ClassName} ${className} =new ${ClassName}();
+
+        #foreach ($column in $columns)
+                #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+                    #set($AttrName=$column.javaField)
+                #else
+                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                #end
+            #if($column.isInsert==1)
+        ${className}.set${AttrName}(${column.javaField});
+        #else
+//        ${className}.set${AttrName}(${column.javaField});
+            #end
+        #end
+##newinbiz
+##        ${className}.setFuzzyQuery(fuzzyQuery);
+        return ${className};
+    }
+
+    public ${ClassName}ImportDTO() {
+
+    }
+
+}
+

@@ -1,0 +1,71 @@
+import request from '@/utils/request'
+
+// 查询${functionName}列表
+export function list${BusinessName}(query) {
+  return request({
+    url: '/${systemName}/${moduleName}/${businessName}/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询${functionName}详细
+export function get${BusinessName}(id) {
+  return request({
+    url: '/${systemName}/${moduleName}/${businessName}/' + id,
+    method: 'get'
+  })
+}
+#if($canAdd=='1')
+
+// 新增${functionName}
+export function add${BusinessName}(data) {
+  return request({
+    url: '/${systemName}/${moduleName}/${businessName}',
+    method: 'post',
+    data: data
+  })
+}
+#end
+#if($canEdit=='1')
+
+// 修改${functionName}
+export function update${BusinessName}(data) {
+  return request({
+    url: '/${systemName}/${moduleName}/${businessName}',
+    method: 'put',
+    data: data
+  })
+}
+#end
+#if($canDel=='1')
+
+// 删除${functionName}
+export function del${BusinessName}(id) {
+  return request({
+    url: '/${systemName}/${moduleName}/${businessName}/' + id,
+    method: 'delete'
+  })
+}
+#end
+#if($canUnitSimple=='1')
+
+// 字典查询${functionName}
+export function dict${BusinessName}() {
+  return request({
+    url: '/${systemName}/${moduleName}/${businessName}/dict',
+    method: 'get'
+  })
+}
+#end
+###foreach($column in $columns)
+##  #if($column.htmlType=='oneonexialaxiala')
+##  /**关联查询${column.relateTable}*/
+##export function getRelateDictFrom${BusinessName}With${column.relateTableKeyTuofeng}And${column.relateTableValueTuofeng}() {
+##  return request({
+##    url: '/${systemName}/${moduleName}/${businessName}/getRelateDictFrom${BusinessName}With${column.relateTableKeyTuofeng}And${column.relateTableValueTuofeng}' ,
+##    method: 'get'
+##  })
+##}
+##  #end
+###end
